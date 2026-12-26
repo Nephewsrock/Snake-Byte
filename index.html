@@ -1,0 +1,1337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Snake Byte Playground</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b100e;
+    --bg-2:#0f1713;
+    --panel:#131d17;
+    --panel-2:#18241c;
+    --panel-3:#0d1511;
+    --line:#26362c;
+    --line-soft:#1d2b22;
+    --text:#edf5ee;
+    --muted:#a7bcae;
+    --faint:#7e9486;
+    --green:#5ee07d;
+    --green-strong:#34c759;
+    --lime:#b8e356;
+    --amber:#ffc24d;
+    --red:#ff8a7a;
+    --code:#d9f2dc;
+    --radius:18px;
+    --bottom-pad:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:
+      radial-gradient(900px 480px at 85% -10%, rgba(94,224,125,.14), transparent 60%),
+      radial-gradient(700px 420px at -10% 0%, rgba(184,227,86,.08), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
+    padding-bottom:calc(28px + var(--bottom-pad));
+    -webkit-font-smoothing:antialiased;
+  }
+  button, input, textarea{font:inherit}
+  button{cursor:pointer}
+  button:focus-visible, textarea:focus-visible, input:focus-visible{
+    outline:3px solid rgba(94,224,125,.55);
+    outline-offset:2px;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:22px 18px 0}
+
+  /* ---------- header ---------- */
+  header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+  .mark{
+    width:56px;height:56px;flex:0 0 56px;border-radius:16px;
+    background:linear-gradient(145deg,#1c2f22,#101a13);
+    border:1px solid var(--line);
+    display:grid;place-items:center;
+  }
+  .mark svg{width:38px;height:38px;display:block}
+  h1{font-size:clamp(30px,5vw,44px);line-height:1.02;margin:0;font-weight:800;letter-spacing:-.02em}
+  h1 .byte{color:var(--green)}
+  .tagline{margin:4px 0 0;color:var(--muted);font-size:clamp(16px,2.4vw,19px)}
+  .tagline strong{color:var(--lime);font-weight:600}
+  .head-note{margin-left:auto;color:var(--faint);font-size:14px;text-align:right;max-width:240px;line-height:1.45}
+  @media (max-width:720px){.head-note{display:none}}
+
+  .intro{color:var(--muted);font-size:16.5px;line-height:1.55;max-width:760px;margin:14px 0 20px}
+  .intro code, .cheat code, .type-card code{
+    font-family:"JetBrains Mono", ui-monospace, monospace;
+    font-size:.92em;color:var(--lime);
+    background:rgba(184,227,86,.09);
+    padding:1px 6px;border-radius:6px;overflow-wrap:anywhere;
+  }
+
+  /* ---------- examples ---------- */
+  .examples-label{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:0 0 10px}
+  .examples{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+  .example-btn{
+    min-height:48px;padding:10px 16px;border-radius:999px;
+    background:var(--panel);color:var(--text);
+    border:1px solid var(--line);
+    font-size:15.5px;font-weight:600;
+    display:inline-flex;align-items:center;gap:9px;
+    transition:border-color .15s, background .15s, transform .15s;
+  }
+  .example-btn:hover{border-color:var(--green);background:var(--panel-2)}
+  .example-btn:active{transform:scale(.98)}
+  .example-btn .dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex:0 0 8px}
+  .example-btn.active{border-color:var(--green);background:rgba(94,224,125,.13)}
+  .example-btn small{color:var(--faint);font-weight:500;font-size:13px}
+
+  /* ---------- playground ---------- */
+  .playground{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:start}
+  @media (max-width:880px){.playground{grid-template-columns:1fr}}
+  .panel{
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    overflow:hidden;
+    box-shadow:0 18px 40px rgba(0,0,0,.35);
+  }
+  .panel-head{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    padding:13px 16px;border-bottom:1px solid var(--line-soft);
+    background:rgba(255,255,255,.015);
+  }
+  .panel-title{font-weight:700;font-size:16px;margin:0}
+  .panel-sub{color:var(--faint);font-size:13.5px}
+  .status{
+    margin-left:auto;font-size:13px;font-weight:600;color:var(--muted);
+    display:inline-flex;align-items:center;gap:7px;
+  }
+  .status .pulse{width:9px;height:9px;border-radius:50%;background:var(--faint)}
+  .status.running{color:var(--lime)} .status.running .pulse{background:var(--lime);animation:pulse 1s infinite alternate}
+  .status.waiting{color:var(--amber)} .status.waiting .pulse{background:var(--amber);animation:pulse 1s infinite alternate}
+  .status.done{color:var(--green)} .status.done .pulse{background:var(--green)}
+  .status.error{color:var(--red)} .status.error .pulse{background:var(--red)}
+  @keyframes pulse{from{opacity:.35}to{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.status .pulse{animation:none} html{scroll-behavior:auto}}
+
+  .editor-shell{display:flex;background:var(--panel-3);min-height:340px}
+  .gutter{
+    flex:0 0 46px;padding:16px 10px 16px 0;text-align:right;
+    font-family:"JetBrains Mono", ui-monospace, monospace;
+    font-size:15px;line-height:1.65;color:#54685b;
+    border-right:1px solid var(--line-soft);
+    overflow:hidden;user-select:none;white-space:pre;
+  }
+  #code{
+    flex:1;min-width:0;min-height:340px;resize:vertical;
+    background:transparent;border:0;color:var(--code);
+    font-family:"JetBrains Mono", ui-monospace, monospace;
+    font-size:16px;line-height:1.65;
+    padding:16px 16px 16px 14px;
+    caret-color:var(--green);
+    tab-size:2;
+    white-space:pre;
+    overflow:auto;
+  }
+  #code::placeholder{color:#5d7264}
+  #code:focus-visible{outline:none}
+  .editor-shell:focus-within{box-shadow:inset 0 0 0 2px rgba(94,224,125,.45)}
+
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;padding:14px 16px;border-top:1px solid var(--line-soft)}
+  .run-btn{
+    flex:1 1 190px;min-height:58px;border:0;border-radius:14px;
+    background:linear-gradient(180deg,#6fe68c,#35c45c);
+    color:#07130a;font-size:19px;font-weight:800;letter-spacing:.01em;
+    display:inline-flex;align-items:center;justify-content:center;gap:10px;
+    box-shadow:0 10px 24px rgba(53,196,92,.28);
+    transition:filter .15s, transform .15s;
+  }
+  .run-btn:hover{filter:brightness(1.06)}
+  .run-btn:active{transform:scale(.99)}
+  .run-btn:disabled{opacity:.55;cursor:wait;box-shadow:none}
+  .run-btn svg{width:18px;height:18px}
+  .ghost-btn{
+    min-height:58px;padding:0 18px;border-radius:14px;
+    background:transparent;color:var(--muted);
+    border:1px solid var(--line);font-weight:600;font-size:15px;
+    transition:border-color .15s,color .15s;
+  }
+  .ghost-btn:hover{border-color:var(--green);color:var(--text)}
+  .stop-btn{
+    min-height:58px;padding:0 20px;border-radius:14px;
+    background:rgba(255,138,122,.12);color:var(--red);
+    border:1px solid rgba(255,138,122,.45);font-weight:700;font-size:15px;
+  }
+  .hint{padding:0 16px 14px;color:var(--faint);font-size:13.5px;line-height:1.5}
+  .hint kbd{
+    font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted);
+    border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;
+  }
+
+  /* ---------- output ---------- */
+  .output{
+    min-height:340px;max-height:560px;overflow-y:auto;
+    padding:16px;background:var(--panel-3);
+    font-family:"JetBrains Mono", ui-monospace, monospace;
+    font-size:16px;line-height:1.6;
+  }
+  @media (max-width:880px){.output{min-height:220px}}
+  .out-empty{color:#5d7264;font-family:"Outfit",sans-serif;font-size:15.5px;line-height:1.55}
+  .out-line{white-space:pre-wrap;word-break:break-word;color:var(--code);padding:1px 0}
+  .out-line::before{content:"› ";color:var(--green);font-weight:700}
+  .out-question{color:var(--amber);white-space:pre-wrap;word-break:break-word;padding:6px 0 1px}
+  .out-question::before{content:"? ";font-weight:700}
+  .out-answer{color:var(--muted);white-space:pre-wrap;word-break:break-word;padding:1px 0 6px}
+  .out-answer::before{content:"you said: ";color:var(--faint);font-size:.85em}
+  .out-error{
+    margin:10px 0;padding:13px 15px;border-radius:12px;
+    background:rgba(255,194,77,.09);border:1px solid rgba(255,194,77,.4);
+    color:#ffe1a3;font-family:"Outfit",sans-serif;font-size:15.5px;line-height:1.55;
+    white-space:pre-wrap;word-break:break-word;
+  }
+  .out-error strong{color:var(--amber)}
+  .out-done{color:var(--faint);font-family:"Outfit",sans-serif;font-size:13.5px;padding-top:10px}
+
+  .ask-card{
+    display:none;margin:0 16px 16px;padding:16px;border-radius:14px;
+    background:rgba(255,194,77,.08);border:1px solid rgba(255,194,77,.45);
+  }
+  .ask-card.show{display:block}
+  .ask-card label{display:block;font-weight:700;font-size:17px;margin-bottom:10px;color:#ffe1a3}
+  .ask-row{display:flex;gap:10px;flex-wrap:wrap}
+  .ask-row input{
+    flex:1 1 180px;min-height:52px;border-radius:12px;
+    border:1px solid var(--line);background:var(--panel-3);
+    color:var(--text);padding:0 15px;font-size:16px;
+  }
+  .ask-row button{
+    min-height:52px;padding:0 22px;border:0;border-radius:12px;
+    background:var(--amber);color:#1d1403;font-weight:800;font-size:16px;
+  }
+  .output-toolbar{display:flex;gap:10px;padding:12px 16px;border-top:1px solid var(--line-soft)}
+  .output-toolbar .ghost-btn{min-height:44px}
+
+  /* ---------- cheat sheet ---------- */
+  .section{margin-top:38px}
+  .section h2{font-size:clamp(23px,3.4vw,30px);margin:0 0 6px;font-weight:800;letter-spacing:-.01em}
+  .section .lede{color:var(--muted);margin:0 0 18px;font-size:16px;line-height:1.55;max-width:720px}
+  .cheat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:14px}
+  .cheat{
+    background:var(--panel);border:1px solid var(--line-soft);
+    border-radius:16px;padding:17px 18px;min-width:0;
+  }
+  .cheat h3{margin:0 0 9px;font-size:16.5px}
+  .cheat p{margin:0 0 10px;color:var(--muted);font-size:15px;line-height:1.55}
+  .cheat pre{
+    margin:0;padding:11px 13px;border-radius:10px;background:var(--panel-3);
+    border:1px solid var(--line-soft);
+    white-space:pre-wrap;overflow-wrap:anywhere;
+    font-family:"JetBrains Mono",monospace;font-size:13.5px;line-height:1.6;color:var(--code);
+  }
+  .types{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:14px}
+  .type-card{
+    background:var(--panel);border:1px solid var(--line-soft);
+    border-radius:16px;padding:17px 18px;min-width:0;
+  }
+  .type-card .tname{font-family:"JetBrains Mono",monospace;font-weight:700;color:var(--green);font-size:18px;margin:0 0 5px}
+  .type-card p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.5}
+  .type-card .ex{margin-top:9px}
+  footer{margin-top:42px;padding-top:18px;border-top:1px solid var(--line-soft);color:var(--faint);font-size:14.5px;line-height:1.6}
+  footer strong{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 48 48" fill="none">
+        <path d="M34 8c-9 0-20 3-20 11 0 7 8 8 14 10 5 1.6 8 3 8 7 0 5-6 7-13 7-5 0-9-1.4-12-4" stroke="#5ee07d" stroke-width="4.5" stroke-linecap="round"/>
+        <circle cx="37" cy="8" r="3.4" fill="#b8e356"/>
+        <path d="M40 6l5-2M40 10l5 2" stroke="#b8e356" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Snake <span class="byte">Byte</span></h1>
+      <p class="tagline">Simple English coding. <strong>Call everything what it is.</strong></p>
+    </div>
+    <p class="head-note">No weird indents.<br>No ads. No locks.<br>Just type it like you say it.</p>
+  </header>
+
+  <p class="intro">
+    Write plain English, hit <strong>Run</strong>, see it work. Quoted words are a <code>string</code> — exact words for the screen.
+    Unquoted words are instructions. A <code>note</code> line is just for you; the computer skips it and never prints it.
+  </p>
+
+  <p class="examples-label">Try an example — tap one, then hit Run</p>
+  <div class="examples" id="examples">
+    <button type="button" class="example-btn" data-example="hello"><span class="dot"></span>Hello World</button>
+    <button type="button" class="example-btn" data-example="greeting"><span class="dot"></span>Say Hello <small>asks your name</small></button>
+    <button type="button" class="example-btn" data-example="score"><span class="dot"></span>Score Counter <small>repeat</small></button>
+    <button type="button" class="example-btn" data-example="win"><span class="dot"></span>Win or Try Again <small>if / else</small></button>
+    <button type="button" class="example-btn" data-example="groceries"><span class="dot"></span>Groceries <small>list</small></button>
+  </div>
+
+  <div class="playground">
+    <section class="panel" aria-label="Code editor">
+      <div class="panel-head">
+        <h2 class="panel-title">Your code</h2>
+        <span class="panel-sub" id="lineCount"></span>
+        <span class="status" id="status"><span class="pulse"></span><span id="statusText">Ready</span></span>
+      </div>
+      <div class="editor-shell">
+        <div class="gutter" id="gutter" aria-hidden="true">1</div>
+        <textarea id="code" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"
+          aria-label="Snake Byte code"
+          placeholder='return "hello world"'></textarea>
+      </div>
+      <div class="toolbar">
+        <button type="button" class="run-btn" id="runBtn">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
+          Run it
+        </button>
+        <button type="button" class="stop-btn" id="stopBtn" hidden>Stop</button>
+        <button type="button" class="ghost-btn" id="copyBtn">Copy code</button>
+      </div>
+      <p class="hint">Blocks close with the word <strong>end</strong> — indenting is up to you, it never matters.
+        On a keyboard, <kbd>Ctrl</kbd> + <kbd>Enter</kbd> runs it too.</p>
+    </section>
+
+    <section class="panel" aria-label="Output">
+      <div class="panel-head">
+        <h2 class="panel-title">On screen</h2>
+        <span class="panel-sub">what your program returns</span>
+      </div>
+      <div class="output" id="output" aria-live="polite">
+        <div class="out-empty">Nothing yet. Hit <strong>Run it</strong> and whatever your code
+          <em>returns</em> shows up here.</div>
+      </div>
+      <form class="ask-card" id="askCard">
+        <label for="askInput" id="askLabel">Question</label>
+        <div class="ask-row">
+          <input id="askInput" type="text" autocomplete="off" placeholder="Type your answer">
+          <button type="submit">Answer</button>
+        </div>
+      </form>
+      <div class="output-toolbar">
+        <button type="button" class="ghost-btn" id="clearBtn">Clear screen</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="section">
+    <h2>The whole language, so far</h2>
+    <p class="lede">Every word means what it says. If you can say it in a sentence, you can probably write it in Snake Byte.</p>
+    <div class="cheat-grid">
+      <div class="cheat">
+        <h3>Put words on screen</h3>
+        <p><code>return</code> returns output to the screen. Quotes mean exact words; a variable name drops its value right into the sentence.</p>
+        <pre>return "hello world"
+return "Nice to meet you" name</pre>
+      </div>
+      <div class="cheat">
+        <h3>Make a variable</h3>
+        <p>A <code>variable</code> is a named box that holds a value. Change it later with plain <code>is</code> — no equals sign.</p>
+        <pre>variable score is 0
+score is score plus 10</pre>
+      </div>
+      <div class="cheat">
+        <h3>Ask a question</h3>
+        <p><code>ask</code> shows the question and waits. Whatever gets typed lands in the variable. Type a number and it becomes a number, ready for math.</p>
+        <pre>variable name is ask "What is your name?"
+return "Nice to meet you" name</pre>
+      </div>
+      <div class="cheat">
+        <h3>Make a decision</h3>
+        <p><code>if … then … else … end</code> reads like a sentence. Compare with <code>is more than</code>, <code>is less than</code>, <code>is equal to</code>, <code>is not equal to</code> — and join checks with <code>and</code> / <code>or</code>.</p>
+        <pre>if score is more than 10 then
+return "you win"
+else
+return "try again"
+end</pre>
+      </div>
+      <div class="cheat">
+        <h3>Repeat things</h3>
+        <p>Repeat a set number of times, or keep going <code>while</code> something is true. Either way, <code>end</code> closes it.</p>
+        <pre>repeat 3 times
+score is score plus 10
+end
+
+repeat while score is less than 100
+score is score plus 10
+end</pre>
+      </div>
+      <div class="cheat">
+        <h3>Do math in words</h3>
+        <p><code>plus</code>, <code>minus</code>, <code>times</code>, <code>divided by</code>. The symbols <code>+ - * /</code> work too, if you prefer them.</p>
+        <pre>variable total is price times quantity
+return "Total is" total</pre>
+      </div>
+      <div class="cheat">
+        <h3>Keep a list</h3>
+        <p>A <code>list</code> holds several things. Counting starts at 1, like humans do — not 0. Returning a list prints it comma-separated.</p>
+        <pre>variable groceries is list "milk", "eggs", "bread"
+add "cheese" to groceries
+return groceries
+return "First item is" groceries item 1</pre>
+      </div>
+      <div class="cheat">
+        <h3>Leave yourself a note</h3>
+        <p>A <code>note</code> is for the human reading the code. The computer skips it completely — it never prints, never runs.</p>
+        <pre>note this part adds up the score
+return "this is what shows on screen"</pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Types, called what they are</h2>
+    <p class="lede">No float, no integer, no boolean. The name tells you what the thing is.</p>
+    <div class="types">
+      <div class="type-card">
+        <p class="tname">whole</p>
+        <p>A whole number, no decimal part.</p>
+        <p class="ex"><code>variable score is 7</code></p>
+      </div>
+      <div class="type-card">
+        <p class="tname">decimal</p>
+        <p>A number with a decimal point — because that is what it actually is.</p>
+        <p class="ex"><code>variable price is 3.50</code></p>
+      </div>
+      <div class="type-card">
+        <p class="tname">string</p>
+        <p>Words in quotes. Quote = words = string.</p>
+        <p class="ex"><code>variable name is "Tony"</code></p>
+      </div>
+      <div class="type-card">
+        <p class="tname">yesno</p>
+        <p>Only ever <code>yes</code> or <code>no</code>. Nothing else to memorize.</p>
+        <p class="ex"><code>variable ready is yes</code></p>
+      </div>
+      <div class="type-card">
+        <p class="tname">variable</p>
+        <p>A named box. It holds one value, and the value can change.</p>
+        <p class="ex"><code>score is score plus 10</code></p>
+      </div>
+      <div class="type-card">
+        <p class="tname">list</p>
+        <p>Several things in one box, counted from 1.</p>
+        <p class="ex"><code>groceries item 1</code></p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <strong>Snake Byte</strong> — a beginner programming language in simple English, designed by Tony.
+    Free and open, because learning to code is hard enough without a price tag on top of it.
+    Zero strings attached — except the ones in the language.
+  </footer>
+</div>
+
+<script>
+// === SNAKE BYTE INTERPRETER START ===
+// Snake Byte v1 interpreter. Plain English in, plain English errors out.
+// No libraries. This is the whole language.
+(function (global) {
+  "use strict";
+
+  var RESERVED = {};
+  ("return variable note ask if else end repeat while times then add to list item count " +
+   "plus minus divided by multiplied is more less equal not and or yes no " +
+   "whole decimal string yesno at least most").split(" ").forEach(function (w) { RESERVED[w] = true; });
+
+  var MAX_STEPS = 10000;
+  var MAX_REPEATS = 1000;
+
+  function SBError(message, line) {
+    this.message = message;
+    this.line = line || null;
+    this.isSnakeByteError = true;
+  }
+  function Cancelled() { this.isCancelled = true; }
+
+  function typeName(value) {
+    if (Array.isArray(value)) return "a list";
+    if (typeof value === "string") return "a string (words)";
+    if (typeof value === "boolean") return "a yesno";
+    if (typeof value === "number") return (Math.floor(value) === value) ? "a whole number" : "a decimal";
+    return "a value";
+  }
+
+  function display(value) {
+    if (Array.isArray(value)) return value.map(display).join(", ");
+    if (typeof value === "boolean") return value ? "yes" : "no";
+    if (typeof value === "number") {
+      var rounded = Math.round(value * 10000000000) / 10000000000;
+      return String(rounded);
+    }
+    return String(value);
+  }
+
+  function truthy(value) {
+    if (typeof value === "boolean") return value;
+    if (typeof value === "number") return value !== 0;
+    if (typeof value === "string") return value.length > 0;
+    if (Array.isArray(value)) return value.length > 0;
+    return !!value;
+  }
+
+  function convertAnswer(text) {
+    var t = String(text).trim();
+    if (/^-?\d+(\.\d+)?$/.test(t)) return parseFloat(t);
+    if (/^yes$/i.test(t)) return true;
+    if (/^no$/i.test(t)) return false;
+    return t;
+  }
+
+  /* ---------------- tokenizer ---------------- */
+  function tokenize(text, line) {
+    var tokens = [];
+    var i = 0;
+    while (i < text.length) {
+      var ch = text[i];
+      if (ch === " " || ch === "\t") { i++; continue; }
+      if (ch === '"') {
+        var close = text.indexOf('"', i + 1);
+        if (close === -1) {
+          throw new SBError('A string is missing its closing quote. Strings look like "hello world" — quote, words, quote.', line);
+        }
+        tokens.push({ t: "str", v: text.slice(i + 1, close) });
+        i = close + 1;
+        continue;
+      }
+      if (/[0-9]/.test(ch)) {
+        var num = /^[0-9]+(\.[0-9]+)?/.exec(text.slice(i))[0];
+        tokens.push({ t: "num", v: parseFloat(num) });
+        i += num.length;
+        continue;
+      }
+      if (/[A-Za-z_]/.test(ch)) {
+        var word = /^[A-Za-z_][A-Za-z0-9_]*/.exec(text.slice(i))[0];
+        tokens.push({ t: "word", v: word.toLowerCase(), raw: word });
+        i += word.length;
+        continue;
+      }
+      var two = text.slice(i, i + 2);
+      if (two === ">=" || two === "<=" || two === "==" || two === "!=") {
+        tokens.push({ t: "sym", v: two });
+        i += 2;
+        continue;
+      }
+      if ("+-*/(),<>=".indexOf(ch) !== -1) {
+        tokens.push({ t: "sym", v: ch });
+        i++;
+        continue;
+      }
+      throw new SBError('I don\'t know what to do with the character "' + ch + '". Snake Byte uses plain words, quotes for strings, and numbers.', line);
+    }
+    return tokens;
+  }
+
+  /* ---------------- expression parser ---------------- */
+  function Parser(tokens, env, ctx, line) {
+    this.tokens = tokens;
+    this.pos = 0;
+    this.env = env;
+    this.ctx = ctx;
+    this.line = line;
+  }
+  Parser.prototype.peek = function () { return this.tokens[this.pos] || null; };
+  Parser.prototype.next = function () { return this.tokens[this.pos++] || null; };
+  Parser.prototype.atEnd = function () { return this.pos >= this.tokens.length; };
+  Parser.prototype.isWord = function (w) {
+    var t = this.peek();
+    return !!t && t.t === "word" && t.v === w;
+  };
+  Parser.prototype.matchWord = function (w) {
+    if (this.isWord(w)) { this.pos++; return true; }
+    return false;
+  };
+  Parser.prototype.isSym = function (s) {
+    var t = this.peek();
+    return !!t && t.t === "sym" && t.v === s;
+  };
+  Parser.prototype.matchSym = function (s) {
+    if (this.isSym(s)) { this.pos++; return true; }
+    return false;
+  };
+  Parser.prototype.expectEnd = function (what) {
+    if (!this.atEnd()) {
+      var t = this.peek();
+      var shown = t.t === "str" ? '"' + t.v + '"' : (t.raw || t.v);
+      throw new SBError('There are extra words after ' + what + ': "' + shown + '". Check the line and try again.', this.line);
+    }
+  };
+
+  Parser.prototype.parseExpression = function () { return this.parseAddSub(); };
+
+  Parser.prototype.parseAddSub = async function () {
+    var left = await this.parseMulDiv();
+    for (;;) {
+      var op = null;
+      if (this.matchSym("+") || this.matchWord("plus")) op = "plus";
+      else if (this.matchSym("-") || this.matchWord("minus")) op = "minus";
+      else break;
+      var right = await this.parseMulDiv();
+      left = this.applyMath(op, left, right);
+    }
+    return left;
+  };
+
+  Parser.prototype.parseMulDiv = async function () {
+    var left = await this.parseUnary();
+    for (;;) {
+      var op = null;
+      if (this.matchSym("*") || this.matchWord("times")) op = "times";
+      else if (this.matchSym("/")) op = "divided by";
+      else if (this.isWord("divided") || this.isWord("multiplied")) {
+        var verb = this.next().v;
+        if (!this.matchWord("by")) {
+          throw new SBError('After "' + verb + '" I expected the word "by" — like: total divided by 2.', this.line);
+        }
+        op = verb === "divided" ? "divided by" : "times";
+      } else break;
+      var right = await this.parseUnary();
+      left = this.applyMath(op, left, right);
+    }
+    return left;
+  };
+
+  Parser.prototype.parseUnary = async function () {
+    if (this.matchSym("-") || this.matchWord("minus")) {
+      var v = await this.parseUnary();
+      if (typeof v !== "number") {
+        throw new SBError("I can't put a minus in front of " + typeName(v) + ". Minus only works on numbers.", this.line);
+      }
+      return -v;
+    }
+    if (this.matchWord("not")) {
+      return !truthy(await this.parseUnary());
+    }
+    return this.parsePrimary();
+  };
+
+  Parser.prototype.applyMath = function (op, left, right) {
+    if (op === "plus") {
+      if (typeof left === "number" && typeof right === "number") return left + right;
+      if (Array.isArray(left)) return left.concat([right]);
+      if (typeof left === "string" || typeof right === "string") return display(left) + display(right);
+      throw new SBError("I can't add " + typeName(left) + " and " + typeName(right) + " together with plus.", this.line);
+    }
+    if (typeof left !== "number" || typeof right !== "number") {
+      throw new SBError('"' + op + '" needs numbers on both sides, but I found ' +
+        typeName(left) + " and " + typeName(right) +
+        '. Words in quotes are strings — they go on screen, they don\'t do math.', this.line);
+    }
+    if (op === "minus") return left - right;
+    if (op === "times") return left * right;
+    if (op === "divided by") {
+      if (right === 0) throw new SBError("You can't divide by zero — nobody can, not even the computer. Check the number after \"divided by\".", this.line);
+      return left / right;
+    }
+    throw new SBError('I don\'t know the math word "' + op + '".', this.line);
+  };
+
+  Parser.prototype.parsePrimary = async function () {
+    var t = this.next();
+    if (!t) {
+      throw new SBError("The line ends too soon — I was expecting a value, like a number, a \"string\", or a variable name.", this.line);
+    }
+    if (t.t === "num") return t.v;
+    if (t.t === "str") return t.v;
+    if (t.t === "sym" && t.v === "(") {
+      var inner = await this.parseCondition();
+      if (!this.matchSym(")")) throw new SBError('A "(" is missing its closing ")".', this.line);
+      return inner;
+    }
+    if (t.t === "word") {
+      if (t.v === "yes") return true;
+      if (t.v === "no") return false;
+      if (t.v === "ask") {
+        var prompt = await this.parsePrimary();
+        var answer = await this.ctx.ask(display(prompt), this.line);
+        return convertAnswer(answer);
+      }
+      if (t.v === "list") {
+        var items = [];
+        if (this.atEnd() || this.isSym(")")) return items;
+        for (;;) {
+          items.push(await this.parseExpression());
+          if (!this.matchSym(",")) break;
+          if (this.atEnd() || this.isSym(")")) break;
+        }
+        return items;
+      }
+      if (RESERVED[t.v]) {
+        throw new SBError('"' + t.raw + '" is a Snake Byte word, so it can\'t be used as a value here. If you meant exact words for the screen, put them in quotes: "' + t.raw + '".', this.line);
+      }
+      var key = t.v;
+      if (!this.env.has(key)) {
+        throw new SBError('I don\'t know a variable called "' + t.raw + '" yet. Make it first, like this: variable ' + t.raw + ' is 0 — or if you meant exact words, put them in quotes: "' + t.raw + '".', this.line);
+      }
+      var value = this.env.get(key);
+      if (this.matchWord("item")) {
+        if (!Array.isArray(value)) {
+          throw new SBError('"' + t.raw + '" is ' + typeName(value) + ", not a list, so it doesn't have items. Make a list like this: variable " + t.raw + ' is list "milk", "eggs".', this.line);
+        }
+        var index = await this.parsePrimary();
+        if (typeof index !== "number" || Math.floor(index) !== index) {
+          throw new SBError("A list item number has to be a whole number, like: " + t.raw + " item 1.", this.line);
+        }
+        if (index < 1 || index > value.length) {
+          throw new SBError('"' + t.raw + '" has ' + value.length + (value.length === 1 ? " item" : " items") +
+            ", so there is no item " + index + ". Counting starts at 1 — item 1 is the first one.", this.line);
+        }
+        return value[index - 1];
+      }
+      if (this.matchWord("count")) {
+        if (!Array.isArray(value)) {
+          throw new SBError('"' + t.raw + '" is ' + typeName(value) + ", not a list, so it doesn't have a count.", this.line);
+        }
+        return value.length;
+      }
+      return Array.isArray(value) ? value.slice() : value;
+    }
+    throw new SBError('I wasn\'t expecting "' + t.v + '" here. I was expecting a value, like a number, a "string", or a variable name.', this.line);
+  };
+
+  /* ---------------- conditions ---------------- */
+  Parser.prototype.parseCondition = function () { return this.parseOr(); };
+
+  Parser.prototype.parseOr = async function () {
+    var left = await this.parseAnd();
+    while (this.matchWord("or")) {
+      var right = await this.parseAnd();
+      left = truthy(left) || truthy(right);
+    }
+    return left;
+  };
+
+  Parser.prototype.parseAnd = async function () {
+    var left = await this.parseComparison();
+    while (this.matchWord("and")) {
+      var right = await this.parseComparison();
+      left = truthy(left) && truthy(right);
+    }
+    return left;
+  };
+
+  Parser.prototype.parseComparison = async function () {
+    if (this.matchWord("not")) {
+      return !truthy(await this.parseComparison());
+    }
+    var left = await this.parseExpression();
+    var op = this.tryParseComparator();
+    if (!op) return left;
+    var right = await this.parseExpression();
+    return this.compare(op, left, right);
+  };
+
+  Parser.prototype.tryParseComparator = function () {
+    var t = this.peek();
+    if (!t) return null;
+    if (t.t === "sym") {
+      var map = { ">": "more", "<": "less", ">=": "moreOrEqual", "<=": "lessOrEqual", "==": "equal", "=": "equal", "!=": "notEqual" };
+      if (map[t.v]) { this.pos++; return map[t.v]; }
+      return null;
+    }
+    if (t.t === "word" && t.v === "equals") { this.pos++; return "equal"; }
+    if (t.t === "word" && t.v === "is") {
+      var save = this.pos;
+      this.pos++; // eat "is"
+      var negate = this.matchWord("not");
+      if (this.matchWord("more")) {
+        this.matchWord("than");
+        if (this.matchWord("or")) { this.matchWord("equal"); this.matchWord("to"); return negate ? "less" : "moreOrEqual"; }
+        return negate ? "lessOrEqual" : "more";
+      }
+      if (this.matchWord("less")) {
+        this.matchWord("than");
+        if (this.matchWord("or")) { this.matchWord("equal"); this.matchWord("to"); return negate ? "more" : "lessOrEqual"; }
+        return negate ? "moreOrEqual" : "less";
+      }
+      if (this.matchWord("equal")) {
+        this.matchWord("to");
+        return negate ? "notEqual" : "equal";
+      }
+      if (this.matchWord("at")) {
+        if (this.matchWord("least")) return negate ? "less" : "moreOrEqual";
+        if (this.matchWord("most")) return negate ? "more" : "lessOrEqual";
+        this.pos = save;
+        return null;
+      }
+      // plain "is" / "is not" followed by a value means equality
+      return negate ? "notEqual" : "equal";
+    }
+    return null;
+  };
+
+  Parser.prototype.compare = function (op, left, right) {
+    var a = left, b = right;
+    if (typeof a === "number" && typeof b === "string" && /^-?\d+(\.\d+)?$/.test(b.trim())) b = parseFloat(b);
+    if (typeof b === "number" && typeof a === "string" && /^-?\d+(\.\d+)?$/.test(a.trim())) a = parseFloat(a);
+    if (op === "equal" || op === "notEqual") {
+      var eq;
+      if (typeof a === "string" && typeof b === "string") eq = a.toLowerCase() === b.toLowerCase();
+      else if (Array.isArray(a) && Array.isArray(b)) eq = display(a) === display(b);
+      else eq = a === b;
+      return op === "equal" ? eq : !eq;
+    }
+    if (typeof a === "boolean" || typeof b === "boolean" || Array.isArray(a) || Array.isArray(b)) {
+      throw new SBError("I can only check \"more than\" or \"less than\" with numbers or words — not with " +
+        typeName(left) + " and " + typeName(right) + ".", this.line);
+    }
+    if (typeof a === "string" && typeof b === "string") {
+      a = a.toLowerCase(); b = b.toLowerCase();
+    }
+    if (op === "more") return a > b;
+    if (op === "less") return a < b;
+    if (op === "moreOrEqual") return a >= b;
+    if (op === "lessOrEqual") return a <= b;
+    return false;
+  };
+
+  async function evalSequence(text, env, ctx, line) {
+    var parser = new Parser(tokenize(text, line), env, ctx, line);
+    var values = [];
+    while (!parser.atEnd()) {
+      if (parser.matchSym(",")) continue;
+      values.push(await parser.parseExpression());
+    }
+    return values;
+  }
+
+  async function evalCondition(text, env, ctx, line) {
+    var parser = new Parser(tokenize(text, line), env, ctx, line);
+    var value = await parser.parseCondition();
+    parser.expectEnd("the condition");
+    return truthy(value);
+  }
+
+  /* ---------------- program parser (lines -> blocks) ---------------- */
+  function normalizeQuotes(code) {
+    return String(code)
+      .replace(/[“”]/g, '"')
+      .replace(/[‘’]/g, "'");
+  }
+
+  function firstWord(text) {
+    var m = /^[A-Za-z_][A-Za-z0-9_]*/.exec(text);
+    return m ? m[0].toLowerCase() : "";
+  }
+
+  function parseProgram(code) {
+    var rawLines = normalizeQuotes(code).split(/\r?\n/);
+    var lines = rawLines.map(function (raw, i) {
+      return { text: raw.trim(), line: i + 1 };
+    });
+    var pos = 0;
+
+    function current() {
+      while (pos < lines.length) {
+        var l = lines[pos];
+        if (l.text === "" || /^note\b/i.test(l.text)) { pos++; continue; }
+        return l;
+      }
+      return null;
+    }
+
+    function expectEnd(startLine, what) {
+      var l = current();
+      if (!l) {
+        throw new SBError('The ' + what + " starting on line " + startLine + ' needs the word "end" to close it. Add a line that just says: end', startLine);
+      }
+      if (firstWord(l.text) !== "end") {
+        throw new SBError('The ' + what + " starting on line " + startLine + ' needs the word "end" to close it, but line ' + l.line + ' says "' + l.text + '".', l.line);
+      }
+      pos++; // eat end
+    }
+
+    function checkName(name, line) {
+      if (RESERVED[name.toLowerCase()]) {
+        throw new SBError('"' + name + '" is a Snake Byte word, so it can\'t be a variable name. Pick a different name for your box.', line);
+      }
+    }
+
+    function parseBlock(stopWords) {
+      var nodes = [];
+      for (;;) {
+        var l = current();
+        if (!l) break;
+        var word = firstWord(l.text);
+        if (stopWords.indexOf(word) !== -1) break;
+
+        if (word === "end") {
+          throw new SBError('This "end" doesn\'t close anything — there is no if or repeat open above it. Take this line out, or check for a missing if / repeat.', l.line);
+        }
+        if (word === "else") {
+          throw new SBError('This "else" doesn\'t belong to any if above it. An else goes between the if part and the end, like: if … then … else … end.', l.line);
+        }
+
+        if (word === "if") {
+          var condText = l.text.slice(2).trim().replace(/\bthen\s*$/i, "").trim();
+          if (!condText) throw new SBError('This if needs something to check, like: if score is more than 10 then', l.line);
+          var ifLine = l.line;
+          pos++;
+          var thenNodes = parseBlock(["else", "end"]);
+          var elseNodes = [];
+          var after = current();
+          if (after && firstWord(after.text) === "else") {
+            pos++;
+            elseNodes = parseBlock(["end"]);
+          }
+          expectEnd(ifLine, "if");
+          nodes.push({ type: "if", cond: condText, thenNodes: thenNodes, elseNodes: elseNodes, line: ifLine });
+          continue;
+        }
+
+        if (word === "repeat") {
+          var rest = l.text.slice(6).trim();
+          var repeatLine = l.line;
+          var node;
+          if (/^while\b/i.test(rest)) {
+            var whileCond = rest.replace(/^while\b/i, "").trim().replace(/\bthen\s*$/i, "").trim();
+            if (!whileCond) throw new SBError('This repeat needs something to check, like: repeat while score is less than 100', l.line);
+            node = { type: "repeatWhile", cond: whileCond, line: repeatLine };
+          } else {
+            if (!/\btimes\s*$/i.test(rest)) {
+              throw new SBError('A repeat looks like one of these:\nrepeat 3 times\nrepeat while score is less than 100', l.line);
+            }
+            var countText = rest.replace(/\btimes\s*$/i, "").trim();
+            if (!countText) throw new SBError("This repeat needs a number of times, like: repeat 3 times", l.line);
+            node = { type: "repeatTimes", count: countText, line: repeatLine };
+          }
+          pos++;
+          node.body = parseBlock(["end"]);
+          expectEnd(repeatLine, "repeat");
+          nodes.push(node);
+          continue;
+        }
+
+        if (word === "return") {
+          var returnRest = l.text.slice(6).trim();
+          if (!returnRest) {
+            throw new SBError('return needs something to put on the screen, like: return "hello world"', l.line);
+          }
+          nodes.push({ type: "return", expr: returnRest, line: l.line });
+          pos++;
+          continue;
+        }
+
+        if (word === "variable") {
+          var vm = /^variable\s+([A-Za-z_][A-Za-z0-9_]*)\s+is\s+(.+)$/i.exec(l.text);
+          if (!vm) {
+            throw new SBError('Making a variable looks like this:\nvariable score is 0\nvariable name is "Tony"', l.line);
+          }
+          checkName(vm[1], l.line);
+          nodes.push({ type: "assign", name: vm[1], expr: vm[2].trim(), line: l.line });
+          pos++;
+          continue;
+        }
+
+        if (word === "add") {
+          var am = /^add\s+(.+)\s+to\s+([A-Za-z_][A-Za-z0-9_]*)\s*$/i.exec(l.text);
+          if (!am) {
+            throw new SBError('Adding to a list looks like this: add "cheese" to groceries', l.line);
+          }
+          nodes.push({ type: "add", expr: am[1].trim(), name: am[2], line: l.line });
+          pos++;
+          continue;
+        }
+
+        var assignMatch = /^([A-Za-z_][A-Za-z0-9_]*)\s+is\s+(.+)$/i.exec(l.text);
+        if (assignMatch && !RESERVED[assignMatch[1].toLowerCase()]) {
+          nodes.push({ type: "assign", name: assignMatch[1], expr: assignMatch[2].trim(), line: l.line });
+          pos++;
+          continue;
+        }
+
+        // friendly "did you mean" for other languages' habits
+        var hint = "";
+        if (word === "print" || word === "say" || word === "show" || word === "echo") {
+          hint = '\nIn Snake Byte, putting words on the screen is return — like: return "hello world"';
+        } else if (word === "let" || word === "set" || word === "var") {
+          hint = "\nIn Snake Byte, making a variable looks like: variable score is 0";
+        } else if (l.text.charAt(0) === "#") {
+          hint = "\nIn Snake Byte, a comment starts with the word note — like: note this part adds up the score";
+        }
+        throw new SBError('I don\'t understand line ' + l.line + ': "' + l.text + '"' + hint +
+          "\nA line usually starts with return, variable, if, repeat, add, or note.", l.line);
+      }
+      return nodes;
+    }
+
+    return parseBlock([]);
+  }
+
+  /* ---------------- runner ---------------- */
+  async function execNodes(nodes, env, ctx) {
+    for (var i = 0; i < nodes.length; i++) {
+      await execNode(nodes[i], env, ctx);
+    }
+  }
+
+  function step(ctx, line) {
+    if (ctx.isCancelled && ctx.isCancelled()) throw new Cancelled();
+    ctx.steps++;
+    if (ctx.steps > MAX_STEPS) {
+      throw new SBError("Your program ran a very long time, so I stopped it to keep things safe. Check your repeat lines — one of them may never finish.", line);
+    }
+  }
+
+  async function execNode(node, env, ctx) {
+    step(ctx, node.line);
+    if (node.type === "return") {
+      var values = await evalSequence(node.expr, env, ctx, node.line);
+      ctx.output(values.map(display).join(" "));
+      return;
+    }
+    if (node.type === "assign") {
+      var assigned = await evalSequence(node.expr, env, ctx, node.line);
+      var value = assigned.length === 1 ? assigned[0] : assigned.map(display).join(" ");
+      env.set(node.name.toLowerCase(), Array.isArray(value) ? value.slice() : value);
+      return;
+    }
+    if (node.type === "add") {
+      var key = node.name.toLowerCase();
+      if (!env.has(key)) {
+        throw new SBError('I don\'t know a list called "' + node.name + '" yet. Make it first, like this: variable ' + node.name + ' is list "milk", "eggs".', node.line);
+      }
+      var list = env.get(key);
+      if (!Array.isArray(list)) {
+        throw new SBError('"' + node.name + '" is ' + typeName(list) + ", not a list, so I can't add to it. Make a list like this: variable " + node.name + ' is list "milk", "eggs".', node.line);
+      }
+      var added = await evalSequence(node.expr, env, ctx, node.line);
+      list.push(added.length === 1 ? added[0] : added.map(display).join(" "));
+      return;
+    }
+    if (node.type === "if") {
+      var ok = await evalCondition(node.cond, env, ctx, node.line);
+      await execNodes(ok ? node.thenNodes : node.elseNodes, env, ctx);
+      return;
+    }
+    if (node.type === "repeatTimes") {
+      var counts = await evalSequence(node.count, env, ctx, node.line);
+      var count = counts[0];
+      if (typeof count !== "number" || Math.floor(count) !== count || count < 0) {
+        throw new SBError("repeat needs a whole number of times, like: repeat 3 times. I got " + display(count) + " instead.", node.line);
+      }
+      if (count > MAX_REPEATS) {
+        throw new SBError("repeat " + count + " times is a lot — I stop repeats at " + MAX_REPEATS + " times to keep things safe. Try a smaller number.", node.line);
+      }
+      for (var r = 0; r < count; r++) {
+        step(ctx, node.line);
+        await execNodes(node.body, env, ctx);
+      }
+      return;
+    }
+    if (node.type === "repeatWhile") {
+      var iterations = 0;
+      while (await evalCondition(node.cond, env, ctx, node.line)) {
+        iterations++;
+        if (iterations > MAX_REPEATS) {
+          throw new SBError("This repeat ran " + MAX_REPEATS + " times and still wasn't done, so I stopped it. Something inside needs to change so the check can turn into no — like score getting bigger each time.", node.line);
+        }
+        step(ctx, node.line);
+        await execNodes(node.body, env, ctx);
+      }
+      return;
+    }
+    throw new SBError("Something inside Snake Byte went wrong on this line. Sorry about that.", node.line);
+  }
+
+  // hooks: { output(text), ask(prompt, line) -> Promise<string>, isCancelled() }
+  async function runProgram(code, hooks) {
+    hooks = hooks || {};
+    var ctx = {
+      steps: 0,
+      output: hooks.output || function () {},
+      ask: hooks.ask || function () { return Promise.resolve(""); },
+      isCancelled: hooks.isCancelled || null
+    };
+    var env = new Map();
+    var nodes = parseProgram(code);
+    if (nodes.length === 0) {
+      throw new SBError('There is nothing to run yet. Try one line:\nreturn "hello world"', null);
+    }
+    await execNodes(nodes, env, ctx);
+    return env;
+  }
+
+  global.SnakeByte = {
+    runProgram: runProgram,
+    parseProgram: parseProgram,
+    SBError: SBError,
+    Cancelled: Cancelled,
+    display: display
+  };
+})(typeof window !== "undefined" ? window : globalThis);
+// === SNAKE BYTE INTERPRETER END ===
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  var EXAMPLES = {
+    hello: [
+      "note My first Snake Byte program",
+      'return "hello world"'
+    ].join("\n"),
+    greeting: [
+      "note ask shows a question and waits for the answer",
+      'variable name is ask "What is your name?"',
+      'return "Nice to meet you" name'
+    ].join("\n"),
+    score: [
+      "variable score is 0",
+      "repeat 3 times",
+      "score is score plus 10",
+      "end",
+      'return "Final score is" score'
+    ].join("\n"),
+    win: [
+      "note change 15 to 5 and run it again",
+      "variable score is 15",
+      "if score is more than 10 then",
+      'return "you win"',
+      "else",
+      'return "try again"',
+      "end"
+    ].join("\n"),
+    groceries: [
+      'variable groceries is list "milk", "eggs", "bread"',
+      'add "cheese" to groceries',
+      "return groceries",
+      'return "First item is" groceries item 1'
+    ].join("\n")
+  };
+
+  var STARTER = [
+    "note Welcome to Snake Byte",
+    'return "hello world"',
+    "",
+    "variable score is 0",
+    "repeat 3 times",
+    "score is score plus 10",
+    "end",
+    'return "Final score is" score'
+  ].join("\n");
+
+  var codeEl = document.getElementById("code");
+  var gutterEl = document.getElementById("gutter");
+  var outputEl = document.getElementById("output");
+  var runBtn = document.getElementById("runBtn");
+  var stopBtn = document.getElementById("stopBtn");
+  var copyBtn = document.getElementById("copyBtn");
+  var clearBtn = document.getElementById("clearBtn");
+  var statusEl = document.getElementById("status");
+  var statusText = document.getElementById("statusText");
+  var lineCountEl = document.getElementById("lineCount");
+  var askCard = document.getElementById("askCard");
+  var askLabel = document.getElementById("askLabel");
+  var askInput = document.getElementById("askInput");
+  var exampleBtns = Array.prototype.slice.call(document.querySelectorAll(".example-btn"));
+
+  var running = false;
+  var cancelled = false;
+  var askResolve = null;
+  var askReject = null;
+
+  codeEl.value = STARTER;
+
+  function setStatus(kind, text) {
+    statusEl.className = "status" + (kind ? " " + kind : "");
+    statusText.textContent = text;
+  }
+
+  function updateGutter() {
+    var count = codeEl.value.split("\n").length;
+    var nums = [];
+    for (var i = 1; i <= count; i++) nums.push(i);
+    gutterEl.textContent = nums.join("\n");
+    gutterEl.scrollTop = codeEl.scrollTop;
+    lineCountEl.textContent = count + (count === 1 ? " line" : " lines");
+  }
+  codeEl.addEventListener("input", updateGutter);
+  codeEl.addEventListener("scroll", function () { gutterEl.scrollTop = codeEl.scrollTop; });
+  codeEl.addEventListener("keydown", function (e) {
+    if (e.key === "Tab") {
+      e.preventDefault();
+      var start = codeEl.selectionStart;
+      codeEl.setRangeText("  ", start, codeEl.selectionEnd, "end");
+      updateGutter();
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+      e.preventDefault();
+      run();
+    }
+  });
+  updateGutter();
+
+  function clearOutput(showEmpty) {
+    outputEl.innerHTML = "";
+    if (showEmpty) {
+      var empty = document.createElement("div");
+      empty.className = "out-empty";
+      empty.textContent = "Screen cleared. Hit Run it whenever you're ready.";
+      outputEl.appendChild(empty);
+    }
+  }
+
+  function addLine(text, className) {
+    var div = document.createElement("div");
+    div.className = className || "out-line";
+    div.textContent = text === "" ? " " : text;
+    outputEl.appendChild(div);
+    outputEl.scrollTop = outputEl.scrollHeight;
+    return div;
+  }
+
+  function showAsk(prompt) {
+    return new Promise(function (resolve, reject) {
+      askResolve = resolve;
+      askReject = reject;
+      askLabel.textContent = prompt || "Your answer?";
+      askInput.value = "";
+      askCard.classList.add("show");
+      setStatus("waiting", "Waiting for your answer");
+      addLine(prompt, "out-question");
+      askCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      setTimeout(function () { askInput.focus(); }, 60);
+    });
+  }
+
+  askCard.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!askResolve) return;
+    var answer = askInput.value;
+    var resolve = askResolve;
+    askResolve = null;
+    askReject = null;
+    askCard.classList.remove("show");
+    addLine(answer === "" ? "(nothing)" : answer, "out-answer");
+    setStatus("running", "Running…");
+    resolve(answer);
+  });
+
+  function finishRun() {
+    running = false;
+    runBtn.disabled = false;
+    stopBtn.hidden = true;
+    askCard.classList.remove("show");
+    askResolve = null;
+    askReject = null;
+  }
+
+  async function run() {
+    if (running) return;
+    running = true;
+    cancelled = false;
+    runBtn.disabled = true;
+    stopBtn.hidden = false;
+    clearOutput(false);
+    setStatus("running", "Running…");
+    var printed = 0;
+    try {
+      await window.SnakeByte.runProgram(codeEl.value, {
+        output: function (text) {
+          printed++;
+          if (printed <= 500) addLine(text);
+          else if (printed === 501) addLine("(lots more output — stopping the list here)", "out-done");
+        },
+        ask: function (prompt) { return showAsk(prompt); },
+        isCancelled: function () { return cancelled; }
+      });
+      if (printed === 0) {
+        addLine("Your program ran, but it didn't return anything to the screen. Try adding a line like: return \"hello world\"", "out-done");
+      } else {
+        addLine("Done.", "out-done");
+      }
+      setStatus("done", "Done");
+    } catch (err) {
+      if (err && err.isCancelled) {
+        addLine("Stopped.", "out-done");
+        setStatus("", "Stopped");
+      } else if (err && err.isSnakeByteError) {
+        var box = document.createElement("div");
+        box.className = "out-error";
+        var title = document.createElement("strong");
+        title.textContent = err.line ? "Line " + err.line + ": " : "Hold on: ";
+        box.appendChild(title);
+        box.appendChild(document.createTextNode(err.message));
+        outputEl.appendChild(box);
+        outputEl.scrollTop = outputEl.scrollHeight;
+        setStatus("error", err.line ? "Problem on line " + err.line : "Problem found");
+      } else {
+        addLine("Something unexpected went wrong inside the playground. Your code is still here — try running it again.", "out-error");
+        setStatus("error", "Something went wrong");
+      }
+    } finally {
+      finishRun();
+    }
+  }
+
+  runBtn.addEventListener("click", run);
+
+  stopBtn.addEventListener("click", function () {
+    cancelled = true;
+    if (askReject) {
+      var reject = askReject;
+      askResolve = null;
+      askReject = null;
+      askCard.classList.remove("show");
+      reject(new window.SnakeByte.Cancelled());
+    }
+  });
+
+  clearBtn.addEventListener("click", function () {
+    if (!running) {
+      clearOutput(true);
+      setStatus("", "Ready");
+    }
+  });
+
+  copyBtn.addEventListener("click", function () {
+    var done = function () {
+      copyBtn.textContent = "Copied!";
+      setTimeout(function () { copyBtn.textContent = "Copy code"; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(codeEl.value).then(done, function () {
+        codeEl.select();
+        done();
+      });
+    } else {
+      codeEl.select();
+      done();
+    }
+  });
+
+  exampleBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var key = btn.getAttribute("data-example");
+      if (!EXAMPLES[key]) return;
+      codeEl.value = EXAMPLES[key];
+      updateGutter();
+      exampleBtns.forEach(function (b) { b.classList.toggle("active", b === btn); });
+      clearOutput(false);
+      var empty = document.createElement("div");
+      empty.className = "out-empty";
+      empty.textContent = "Example loaded. Hit Run it — then change something and run it again. That's how you learn it.";
+      outputEl.appendChild(empty);
+      setStatus("", "Ready");
+      codeEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  });
+})();
+</script>
+</body>
+</html>

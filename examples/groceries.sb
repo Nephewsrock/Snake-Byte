@@ -1,0 +1,4 @@
+variable groceries is list "milk", "eggs", "bread"
+add "cheese" to groceries
+return groceries
+return "First item is" groceries item 1

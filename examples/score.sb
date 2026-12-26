@@ -1,0 +1,10 @@
+variable score is 0
+repeat 3 times
+score is score plus 10
+end
+return "Final score is" score
+if score is more than 10 then
+return "you win"
+else
+return "try again"
+end
