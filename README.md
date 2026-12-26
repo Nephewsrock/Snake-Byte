@@ -44,6 +44,8 @@ Rules, plain and simple:
 
 I'm new and I know it. If you're experienced and you like the idea — a language that makes learning to code easier and less discouraging — tinker away. Libraries, fixes, ideas: all welcome. The goal is the Python I wish I had to learn on.
 
+And if you're learning like me: I encourage you to build things. Don't just read about coding — make something, break it, fix it. That's how it sticks.
+
 ## License
 
 MIT. Free for everyone, forever.
